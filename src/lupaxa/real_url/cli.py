@@ -10,24 +10,10 @@ from lupaxa.real_url.exceptions import InvalidURLError, RealUrlError
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Follow HTTP redirects and print the URL that serves the page."
-    )
-    parser.add_argument(
-        "--version",
-        action="store_true",
-        help="Show version information and exit.",
-    )
-    parser.add_argument(
-        "--full",
-        action="store_true",
-        help="Print every URL in the redirect chain.",
-    )
-    parser.add_argument(
-        "--status",
-        action="store_true",
-        help="Print the HTTP status code for each hop.",
-    )
+    parser = argparse.ArgumentParser(description="Follow HTTP redirects and print the URL that serves the page.")
+    parser.add_argument("--version", action="store_true", help="Show version information and exit.")
+    parser.add_argument("--full", action="store_true", help="Print every URL in the redirect chain.")
+    parser.add_argument("--status", action="store_true", help="Print the HTTP status code for each hop.")
     parser.add_argument("url", nargs="?", help="Starting URL.")
     return parser
 

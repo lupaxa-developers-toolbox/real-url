@@ -8,12 +8,7 @@ from urllib.parse import urljoin, urlparse
 import httpx
 
 from lupaxa.real_url.constants import ALLOWED_SCHEMES, DEFAULT_MAX_REDIRECTS, DEFAULT_TIMEOUT
-from lupaxa.real_url.exceptions import (
-    InvalidURLError,
-    RedirectLoopError,
-    ResolveError,
-    TooManyRedirectsError,
-)
+from lupaxa.real_url.exceptions import InvalidURLError, RedirectLoopError, ResolveError, TooManyRedirectsError
 from lupaxa.real_url.types import Hop
 from lupaxa.real_url.version import __version__
 
@@ -52,12 +47,7 @@ def _is_not_found(hops: list[Hop]) -> bool:
     return len(hops) == 1 and hops[0].status == 404
 
 
-def _follow(
-    start: str,
-    *,
-    client: httpx.Client,
-    max_redirects: int,
-) -> list[Hop]:
+def _follow(start: str, *, client: httpx.Client, max_redirects: int) -> list[Hop]:
     current = start
     hops: list[Hop] = []
     seen: set[str] = set()
@@ -83,28 +73,15 @@ def _follow(
         if not is_redirect or not location:
             return hops
         if len(hops) >= max_redirects:
-            raise TooManyRedirectsError(
-                f"Exceeded redirect limit ({max_redirects}) at {hop_url}",
-                hops=hops,
-            )
+            raise TooManyRedirectsError(f"Exceeded redirect limit ({max_redirects}) at {hop_url}", hops=hops)
         current = urljoin(hop_url, location)
 
 
 def _open_client(timeout: float) -> httpx.Client:
-    return httpx.Client(
-        follow_redirects=False,
-        timeout=timeout,
-        headers={"User-Agent": f"lupaxa-real-url/{__version__}"},
-    )
+    return httpx.Client(follow_redirects=False, timeout=timeout, headers={"User-Agent": f"lupaxa-real-url/{__version__}"})
 
 
-def trace(
-    url: str,
-    *,
-    timeout: float = DEFAULT_TIMEOUT,
-    max_redirects: int = DEFAULT_MAX_REDIRECTS,
-    client: httpx.Client | None = None,
-) -> list[Hop]:
+def trace(url: str, *, timeout: float = DEFAULT_TIMEOUT, max_redirects: int = DEFAULT_MAX_REDIRECTS, client: httpx.Client | None = None) -> list[Hop]:
     """Follow redirects and return every hop from start to finish."""
     candidates = _scheme_candidates(url)
     own_client = client is None
@@ -136,51 +113,25 @@ def trace(
 
 @overload
 def resolve(
-    url: str,
-    *,
-    full: Literal[False] = False,
-    status: Literal[False] = False,
-    timeout: float = DEFAULT_TIMEOUT,
-    max_redirects: int = DEFAULT_MAX_REDIRECTS,
-    client: httpx.Client | None = None,
+    url: str, *, full: Literal[False] = False, status: Literal[False] = False, timeout: float = DEFAULT_TIMEOUT, max_redirects: int = DEFAULT_MAX_REDIRECTS, client: httpx.Client | None = None
 ) -> str:
     pass
 
 
 @overload
 def resolve(
-    url: str,
-    *,
-    full: Literal[True],
-    status: Literal[False] = False,
-    timeout: float = DEFAULT_TIMEOUT,
-    max_redirects: int = DEFAULT_MAX_REDIRECTS,
-    client: httpx.Client | None = None,
+    url: str, *, full: Literal[True], status: Literal[False] = False, timeout: float = DEFAULT_TIMEOUT, max_redirects: int = DEFAULT_MAX_REDIRECTS, client: httpx.Client | None = None
 ) -> list[str]:
     pass
 
 
 @overload
-def resolve(
-    url: str,
-    *,
-    full: bool = False,
-    status: Literal[True],
-    timeout: float = DEFAULT_TIMEOUT,
-    max_redirects: int = DEFAULT_MAX_REDIRECTS,
-    client: httpx.Client | None = None,
-) -> list[Hop]:
+def resolve(url: str, *, full: bool = False, status: Literal[True], timeout: float = DEFAULT_TIMEOUT, max_redirects: int = DEFAULT_MAX_REDIRECTS, client: httpx.Client | None = None) -> list[Hop]:
     pass
 
 
 def resolve(
-    url: str,
-    *,
-    full: bool = False,
-    status: bool = False,
-    timeout: float = DEFAULT_TIMEOUT,
-    max_redirects: int = DEFAULT_MAX_REDIRECTS,
-    client: httpx.Client | None = None,
+    url: str, *, full: bool = False, status: bool = False, timeout: float = DEFAULT_TIMEOUT, max_redirects: int = DEFAULT_MAX_REDIRECTS, client: httpx.Client | None = None
 ) -> str | list[str] | list[Hop]:
     """Follow redirects and return the final URL, hop URLs, or hops with status.
 

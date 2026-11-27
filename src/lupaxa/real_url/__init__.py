@@ -9,13 +9,7 @@ from __future__ import annotations
 
 from .constants import DEFAULT_MAX_REDIRECTS, DEFAULT_TIMEOUT
 from .core import normalize_url, resolve, trace
-from .exceptions import (
-    InvalidURLError,
-    RealUrlError,
-    RedirectLoopError,
-    ResolveError,
-    TooManyRedirectsError,
-)
+from .exceptions import InvalidURLError, RealUrlError, RedirectLoopError, ResolveError, TooManyRedirectsError
 from .types import Hop
 from .version import __version__, get_version
 

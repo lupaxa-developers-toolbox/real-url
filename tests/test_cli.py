@@ -28,9 +28,7 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert f"real-url {__version__}" in capsys.readouterr().out
 
 
-def test_default_prints_final_url(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_default_prints_final_url(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if str(request.url) == "https://cli.example/in":
             return httpx.Response(302, headers={"Location": "https://cli.example/out"})
@@ -41,9 +39,7 @@ def test_default_prints_final_url(
     assert capsys.readouterr().out.strip() == "https://cli.example/out"
 
 
-def test_full_prints_each_url(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_full_prints_each_url(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if str(request.url) == "https://cli.example/in":
             return httpx.Response(302, headers={"Location": "https://cli.example/out"})
@@ -57,9 +53,7 @@ def test_full_prints_each_url(
     ]
 
 
-def test_status_prints_code_and_url(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_status_prints_code_and_url(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         if str(request.url) == "https://cli.example/in":
             return httpx.Response(301, headers={"Location": "https://cli.example/out"})
@@ -73,9 +67,7 @@ def test_status_prints_code_and_url(
     ]
 
 
-def test_full_and_status_match_status_output(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_full_and_status_match_status_output(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     def handler(_request: httpx.Request) -> httpx.Response:
         return httpx.Response(200)
 
@@ -106,12 +98,7 @@ def test_missing_url() -> None:
 
 
 def test_module_entry_version() -> None:
-    proc = subprocess.run(
-        [sys.executable, "-m", "lupaxa.real_url", "--version"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    proc = subprocess.run([sys.executable, "-m", "lupaxa.real_url", "--version"], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
     assert __version__ in proc.stdout
 

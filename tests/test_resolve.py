@@ -5,22 +5,11 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from lupaxa.real_url import (
-    Hop,
-    InvalidURLError,
-    RedirectLoopError,
-    ResolveError,
-    TooManyRedirectsError,
-    resolve,
-    trace,
-)
+from lupaxa.real_url import Hop, InvalidURLError, RedirectLoopError, ResolveError, TooManyRedirectsError, resolve, trace
 
 
 def _client(handler: httpx.MockTransport | object) -> httpx.Client:
-    if isinstance(handler, httpx.MockTransport):
-        transport = handler
-    else:
-        transport = httpx.MockTransport(handler)
+    transport = handler if isinstance(handler, httpx.MockTransport) else httpx.MockTransport(handler)
     return httpx.Client(transport=transport, follow_redirects=False)
 
 
